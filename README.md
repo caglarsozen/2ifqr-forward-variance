@@ -19,10 +19,12 @@ Student-t GARCH(1,1) benchmark and historical forecasts.
 | `analysis/tables_csv/` | Archived empirical, sensitivity, and simulation outputs |
 | `analysis/logs/` | Original configuration, versions, checksums, and numerical checks |
 | `scripts/verify_replication.py` | Independent file-integrity and loss-aggregation checks |
-| `scripts/rebuild_figures.py` | Reconstruct the 13 publication figures from CSV files |
+| `scripts/rebuild_figures.py` | Reconstruct the original 13 plots from CSV files |
 | `MANIFEST_SHA256.txt` | SHA-256 digests for this replication distribution |
+| `numerics/` | Selection audit, paired inference, component and depth comparisons |
+| `temporal/` | Nine-candidate reconstruction and 2025 evaluation with frozen inputs |
 
-## Study configuration
+## Original study configuration
 
 - Assets: PAVE, KO, BTC-USD, PPLT, GLD.
 - Requested price window: January 2019 through December 2024.
@@ -42,7 +44,88 @@ cd 2ifqr-forward-variance
 For citation and replication, record the full commit identifier returned by
 `git rev-parse HEAD`. The paper title above identifies the associated study.
 
-## R setup
+## Reproduce the additional analyses
+
+Use Linux with Python 3.12 and g++ with C++17 support. The Python package
+versions used for the calculations are pinned in `requirements-extra.txt`.
+Run the following commands from the repository root, in a fresh environment.
+Check the manifest before recomputing. Refitting overwrites the derived CSV
+files in the working copy and numerical environments can change their bytes.
+
+```bash
+python3 -m pip install -r requirements-extra.txt
+python3 scripts/verify_replication.py
+python3 temporal/verify.py
+python3 temporal/verify_ranges.py
+```
+
+These commands validate the archived inputs and outputs without refitting.
+The last check reconstructs 108 paired percentile ranges using the frequency
+of each calendar day in each resample. Leave Python assertions enabled.
+
+### Selection and five-asset comparisons
+
+The recorded screen covers 100 assets. Nine passed validation. The five
+detailed cases are the five largest test gains among those nine. The inputs
+`numerics/output/screen100.csv` and `screen9.csv` contain archived summaries.
+`numerics/inputs/history.csv` gives historical minus selected loss and
+`calibration.csv` gives calibration changes in percentage points.
+`case_audit.py` reconstructs the counts and all 126 five-of-nine subsets
+from these records. The archive contains summary records for the full screen.
+
+To refit the component comparisons, rerun paired inference and rebuild the
+plots and table fragments in `numerics/output/`, use the following order.
+
+```bash
+python3 numerics/ablation.py analysis
+python3 numerics/paired.py analysis
+python3 numerics/paired_figures.py
+python3 numerics/paired_tables.py analysis
+python3 numerics/case_audit.py
+python3 numerics/geometry_study.py analysis
+python3 numerics/components.py analysis
+```
+
+For the paired GARCH comparison, `paired.py` reads the supplied
+`numerics/output/garch_origin_losses.csv`. To regenerate this input from the
+archived coefficients and simulation seeds, run
+`Rscript numerics/regenerate_garch.R analysis numerics/output` before
+`paired.py`. The six centrality rules use the same quantile model, solver,
+training split and tuning grid. The comparisons adapt the weighting rules of
+the earlier studies to a common target. The original studies used different
+forecast targets and loss functions.
+
+### All nine candidates
+
+The [temporal protocol](temporal/protocol.txt) uses one adjusted-price
+vintage for the earlier reconstruction and 2025. It retains the historical
+shortlist and fixes the fitted static models and thresholds across windows.
+The [run instructions](temporal/README.md) cover refitting, the projection
+diagnostic, GARCH simulation, resampling, tables and graphics. The files
+under `temporal/comparison_prices/` serve only to check historical overlap.
+Four of those inputs are proxies from other archives.
+
+The primary 2025 comparison is the equal-asset mean reduction in pinball
+loss against separately tuned terminal ranks. The estimate is 0.59%,
+with a 95% paired range of −0.72% to 2.07% for 45-day blocks. This falls
+short of the protocol's 1% margin and positive lower endpoint. The extension
+is retrospective and conditional on the nine selected assets.
+
+### Article figures
+
+| Article | Source after reproduction |
+| --- | --- |
+| Figures 1–3 | `numerics/output/fig01_*.pdf` through `fig03_*.pdf` |
+| Figure 4 | `figures/fig04_*.pdf` |
+| Figure 5 | `temporal/results/fig14_nine.pdf` |
+| Figure 6 | `figures/fig05_*.pdf` |
+| Figures A.1–A.8 | `figures/fig06_*.pdf` through `fig13_*.pdf` |
+
+Run `python3 scripts/rebuild_figures.py` to produce the `figures/` directory
+from the original CSVs. Use the newer files above for Figures 1–3 and 5.
+
+
+## Original R setup
 
 The archived run used R 4.5.0 on Windows. Full package versions are in
 `analysis/logs/sessionInfo.txt`; the main packages include quantreg 6.1,
@@ -73,7 +156,7 @@ source("analysis/2IFQR_v2_1_R1_Full_Pipeline.R")
 This diagnostic does not produce empirical manuscript evidence. The `smoke`
 mode is a small synthetic integration check, not a replacement for a full run.
 
-## Reproduce the full analysis
+## Reproduce the original R analysis
 
 From a fresh R session at the repository root:
 
@@ -115,7 +198,7 @@ families, WIS identities, and independent aggregation of 43,380 origin-horizon
 and 1,050 horizon-quantile loss records. It does not refit the models or rerun
 the Monte Carlo experiment.
 
-## Reconstruct the figures
+## Reconstruct the original figures
 
 ```bash
 python -m pip install -r requirements-figures.txt
@@ -127,8 +210,8 @@ the archived CSV results; it does not fit statistical models.
 
 ## Interpretation
 
-The results concern a five-asset illustrative panel and the stated simulation
-designs. Weighting gains, calibration errors, and benchmark rankings are
+The historical results concern a selected five-asset panel and the stated
+simulation designs. Weighting gains, calibration errors, and benchmark rankings are
 heterogeneous. The moving-block guard does not establish a general finite-sample
 coverage guarantee under unrestricted dependence or distribution shift.
 The two five-asset Holm families do not correct for all benchmarks, all horizons,
@@ -137,13 +220,11 @@ its transformed numerical ceiling. These limits are retained in the study.
 
 ## Provenance
 
-The original R pipeline, frozen input prices, and numerical CSV files are
-preserved from the final research package dated 26 October 2026. Repository
-preparation adds documentation and a standalone verification script; it does
-not change the statistical estimates. Original run logs and newly performed
-file checks describe different validation stages.
-
-
+The R pipeline, input prices and numerical CSV files under `analysis/` are
+preserved from the final research package dated 26 October 2026. The
+[original snapshot](https://github.com/caglarsozen/2ifqr-forward-variance/tree/f830e600975fc4e8b52ddf08b6c8e4b156aefbe0)
+contains that pipeline. The additional scripts retain the archived inputs and
+report the new empirical comparisons separately.
 
 ## License and data attribution
 

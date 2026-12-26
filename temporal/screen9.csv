@@ -1,0 +1,10 @@
+ValidationRank,Asset,ValidationGainPct,TestGainPct,InPanel
+1,SLV,39.21,-4.893,False
+2,EWZ,21.01,-23.17,False
+3,GLD,10.87,3.903,True
+4,BTC-USD,3.165,6.407,True
+5,KO,2.837,18.03,True
+6,PAVE,2.377,4.004,True
+7,ETH-USD,2.361,1.742,False
+8,PPLT,1.612,9.614,True
+9,INDA,1.12,-0.7636,False

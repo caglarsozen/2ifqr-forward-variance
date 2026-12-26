@@ -1,0 +1,6 @@
+Group,N,BeatsUnit,BeatsHistory,BeatsBoth,MeanGainPct,MedianGainPct
+All 100,100,41,36,14,,0.0
+Validation nine,9,6,3,2,1.6526,3.903
+First five validation ranks,5,3,2,1,0.05539999999999949,3.903
+Focal five,5,5,2,2,8.3916,6.407
+Omitted four,4,1,1,0,-6.7711500000000004,-2.8283

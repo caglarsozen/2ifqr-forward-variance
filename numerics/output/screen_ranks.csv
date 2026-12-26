@@ -1,0 +1,10 @@
+Asset,ValidationRank,ValidationGainPct,TestGainPct,InPanel,CalibrationChangePP,TestRank,HistoryMinusSelected
+SLV,1,39.21,-4.893,False,6.203,8,6.458e-05
+EWZ,2,21.01,-23.17,False,12.61,9,-0.0004573
+GLD,3,10.87,3.903,True,0.2763,5,2.568e-05
+BTC-USD,4,3.165,6.407,True,4.176,3,-0.0001864
+KO,5,2.837,18.03,True,2.528,1,-7.272e-05
+PAVE,6,2.377,4.004,True,1.9789999999999999,4,5.592e-06
+ETH-USD,7,2.361,1.742,False,2.735,6,-0.0008098
+PPLT,8,1.612,9.614,True,0.1363,2,-4.3e-05
+INDA,9,1.12,-0.7636,False,4.117,7,-8.014e-05
