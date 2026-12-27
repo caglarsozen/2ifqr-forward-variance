@@ -111,6 +111,14 @@ with a 95% paired range of −0.72% to 2.07% for 45-day blocks. This falls
 short of the protocol's 1% margin and positive lower endpoint. The extension
 is retrospective and conditional on the nine selected assets.
 
+For the separate projection diagnostic, `temporal/verify.py` groups the
+2025 rows of `temporal/results/projection.csv` by asset. It sums the
+forecast-based lower bounds and the observed loss reductions, then divides
+each total by that asset's total realized raw loss. The nine percentages
+average 0.0047% for the bound and 0.0140% for the reduction. The median
+reduction is 0.0037%. The absolute bound is available at forecast time.
+The percentages use observed outcomes for scaling.
+
 ### Article figures
 
 | Article | Source after reproduction |

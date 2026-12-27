@@ -49,8 +49,19 @@ def check():
     fresh = matched[matched.Period=='2025']
     assert (fresh.Change>1e-10).sum()==791 and (fresh.Violation>1e-10).sum()==102
     assert (fresh[fresh.Violation>1e-10].Reduction>0).all()
-    by_asset = fresh.groupby('Asset')[['Reduction','Raw']].sum()
-    assert round((100*by_asset.Reduction/by_asset.Raw).mean(),3)==.014
+    # The loss bound can be computed at forecast time. Both percentages
+    # use the realized raw loss of the same asset as a retrospective scale.
+    np.testing.assert_allclose(fresh.Raw, fresh.PathRaw, rtol=0, atol=1e-14)
+    totals = fresh.groupby('Asset')[['Bound', 'Reduction', 'Raw']].sum()
+    assert set(totals.index) == set(ASSETS) and (totals.Raw > 0).all()
+    bound_pct = 100 * totals.Bound / totals.Raw
+    gain_pct = 100 * totals.Reduction / totals.Raw
+    assert round(bound_pct.mean(), 4) == 0.0047
+    assert round(gain_pct.mean(), 4) == 0.0140
+    assert round(gain_pct.median(), 4) == 0.0037
+    print(f'2025 projection as a percentage of realized raw loss, '
+          f'mean bound {bound_pct.mean():.4f}%, mean gain {gain_pct.mean():.4f}%, '
+          f'median gain {gain_pct.median():.4f}%')
     for _,choice in tune.groupby(['Asset','Method']):
         assert len(choice)==10 and choice.Selected.sum()==1
         assert choice.loc[choice.ValidationLoss.idxmin(),'Selected']
