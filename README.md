@@ -86,6 +86,12 @@ python3 numerics/geometry_study.py analysis
 python3 numerics/components.py analysis
 ```
 
+For the five-asset loss comparisons, `paired.py` uses 50,000 draws at
+block lengths of 10, 20, 30, 45 and 60 origins. At length 30 it checks the
+first 2,000 draws against the archived R summaries for the original
+comparisons. The main band calibration uses 2,000 resamples. The nine-asset
+analysis uses calendar days, as specified in `temporal/protocol.txt`.
+
 For the paired GARCH comparison, `paired.py` reads the supplied
 `numerics/output/garch_origin_losses.csv`. To regenerate this input from the
 archived coefficients and simulation seeds, run

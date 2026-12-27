@@ -20,7 +20,8 @@ MASTER = 20261227
 
 
 def original_seed(asset, position):
-    key = f"garch-main|{asset}|{position}"
+    # R's paste() joins scalar arguments with spaces before collapsing the vector.
+    key = f"garch-main {asset} {position}"
     offset = sum(index * ord(char) for index, char in enumerate(key, start=1))
     return (20260818 + offset) % 2147483646 + 1
 
@@ -57,6 +58,8 @@ def evaluate(task):
 
 
 def main():
+    # First PAVE test date. Unique counts alone cannot detect a constant seed offset.
+    assert original_seed("PAVE", 1219) == 20274940
     metrics = pd.read_csv(TABLES / "r1_distributional_benchmark_metrics.csv",
                           float_precision="round_trip")
     baseline = metrics[metrics.Method == "Student-t GARCH(1,1)"].set_index("Asset")
