@@ -31,7 +31,7 @@ Student-t GARCH(1,1) benchmark and historical forecasts.
 - Forecast horizon: 30 return observations, respecting each asset's native calendar.
 - Quantile levels: 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95.
 - Chronological training, calibration, and testing, with 30-origin embargoes.
-- Master seed: 20260818, with deterministic task-specific streams.
+- Master seed: 20260818, with deterministic offsets. Seeds can recur across tasks and origins.
 - Full simulation: six designs with 500 replications each.
 
 ## Get the code
@@ -105,8 +105,8 @@ diagnostic, GARCH simulation, resampling, tables and graphics. The files
 under `temporal/comparison_prices/` serve only to check historical overlap.
 Four of those inputs are proxies from other archives.
 
-The primary 2025 comparison is the equal-asset mean reduction in pinball
-loss against separately tuned terminal ranks. The estimate is 0.59%,
+The primary 2025 comparison averages the nine asset-specific percentage
+reductions in pinball loss against separately tuned terminal ranks. The estimate is 0.59%,
 with a 95% paired range of −0.72% to 2.07% for 45-day blocks. This falls
 short of the protocol's 1% margin and positive lower endpoint. The extension
 is retrospective and conditional on the nine selected assets.
@@ -197,6 +197,34 @@ This checks the manifest, the original R and data checksums, separate Holm
 families, WIS identities, and independent aggregation of 43,380 origin-horizon
 and 1,050 horizon-quantile loss records. It does not refit the models or rerun
 the Monte Carlo experiment.
+
+## Sensitivity of the loss comparisons
+
+Run `python3 scripts/simulation_influence.py` to check Table 10 using the
+archived replication scores. For each design, the script omits each matched
+pair in turn and recomputes the ratio of the two remaining mean losses.
+The full-sample change is negative when depth weighting reduces loss.
+The only sign reversal among 3,000 omissions is replication 124 in S6.
+The full 500-pair estimate is −9.05% and the corresponding 499-pair estimate
+is +1.30%. The table uses all pairs throughout.
+
+The original R simulation uses consecutive seeds for consecutive return
+series within each scenario. The offsets for calibration (11, 29, 41 and
+59) and oracle simulation (71) can reuse seeds from other replications.
+The reported Monte Carlo standard errors use the usual approximation
+that ignores any dependence this creates.
+
+For the five historical GARCH benchmarks, some origins also share the same
+R seed. To check the impact on test losses and marginal calibration, run
+`python3 temporal/garch_stream_check.py` with the numerical packages in
+`requirements-extra.txt`. It uses the original estimates, prices, state
+recursion, 20,000 paths per origin and type 8 quantiles. A child stream of
+NumPy SeedSequence(20261227) advances across test dates for each asset.
+The script writes CSV to standard output. The archived result is in
+`temporal/garch_stream_check.csv`. The largest absolute changes across the
+five assets are 0.17% in mean pinball loss and 0.035 percentage points in
+calibration MAE. Rankings against the selected regression agree on both
+measures. This sensitivity check covers the 1,446 test origins.
 
 ## Reconstruct the original figures
 
